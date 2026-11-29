@@ -268,3 +268,43 @@ body {
   z-index: 999;
   pointer-events: none;
 }
+
+.sidebar {
+  width: 390px;
+  background: #ffffff;
+  padding: 16px;
+  overflow-y: auto;
+  box-shadow: 2px 0 10px rgba(0, 0, 0, 0.08);
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  flex-shrink: 0;
+}
+.card {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 14px;
+}
+.card h3 {
+  font-size: 1rem;
+  margin-bottom: 10px;
+  color: #334155;
+}
+.app-container.mobile-mode .sidebar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  max-height: 96px;
+  border-radius: 20px 20px 0 0;
+  box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.16);
+  padding: 8px 14px 16px;
+  transition: max-height 0.25s ease, transform 0.25s ease;
+  overflow: hidden;
+}
+
+.app-container.mobile-mode .sidebar.expanded { max-height: 82%; overflow-y: auto; }
+.app-container.mobile-mode .sidebar.sheet-hidden { transform: translateY(110%); pointer-events: none; }
