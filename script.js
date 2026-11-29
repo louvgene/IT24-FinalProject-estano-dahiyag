@@ -22,3 +22,33 @@ const manoloBarangays = [
   { name: "Tankulan", lat: 8.3697, lng: 124.8644, note: "Town center & main commercial hub; busy market traffic." },
   { name: "Ticala", lat: 8.3417, lng: 124.8833, note: "Adjacent to Poblacion; accessible paved roads." }
 ];
+
+const manoloBounds = L.latLngBounds([8.1800, 124.7600], [8.4850, 125.0600]);
+const map = L.map('map', {
+  center: [8.35, 124.92],
+  zoom: 11,
+  minZoom: 10,
+  maxZoom: 17,
+  zoomSnap: 0.25,
+  maxBounds: manoloBounds,
+  maxBoundsViscosity: 1.0
+});
+
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  attribution: '&copy; OpenStreetMap contributors | Manolo Fortich Rider Guide'
+}).addTo(map);
+L.rectangle(manoloBounds, { color: '#15803d', weight: 3, fillOpacity: 0.04 }).addTo(map);
+map.fitBounds(manoloBounds, { padding: [16, 16] });
+
+let routeLayer = null;
+let navHighlightTimeout = null;
+const markersLayer = L.layerGroup().addTo(map);
+const routeWaypointsLayer = L.layerGroup().addTo(map);
+const originSelect = document.getElementById('originSelect');
+const destSelect = document.getElementById('destSelect');
+
+window.addEventListener('resize', () => map.invalidateSize());
+window.addEventListener('load', () => {
+  map.invalidateSize();
+  map.fitBounds(manoloBounds, { padding: [16, 16] });
+});

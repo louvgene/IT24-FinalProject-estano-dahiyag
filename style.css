@@ -243,3 +243,28 @@ body {
 .app-container.mobile-mode .header h1 { font-size: 1rem; }
 .app-container.mobile-mode .workspace { flex-direction: column; }
 .app-container.mobile-mode .map-wrapper { flex: 1; width: 100%; }
+
+.map-wrapper {
+  flex: 1;
+  position: relative;
+  min-height: 0;
+}
+
+#map {
+  height: 100%;
+  width: 100%;
+}
+
+.map-overlay-badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background: rgba(15, 23, 42, 0.85);
+  color: #fff;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  z-index: 999;
+  pointer-events: none;
+}
