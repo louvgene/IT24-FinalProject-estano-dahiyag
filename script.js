@@ -105,3 +105,20 @@ function highlightMenuSection(element) {
     navHighlightTimeout = null;
   }, 1600);
 }
+
+function applyTheme(theme) {
+  const isDark = theme === 'dark';
+  document.body.classList.toggle('dark-theme', isDark);
+  const button = document.getElementById('themeToggle');
+  const label = isDark ? 'Switch to light theme' : 'Switch to dark theme';
+  button.setAttribute('aria-pressed', String(isDark));
+  button.setAttribute('aria-label', label);
+  button.title = label;
+  button.innerHTML = `<span aria-hidden="true">${isDark ? '☀️' : '🌙'}</span>`;
+}
+
+function toggleTheme() {
+  const theme = document.body.classList.contains('dark-theme') ? 'light' : 'dark';
+  applyTheme(theme);
+  localStorage.setItem('rider_guide_theme', theme);
+}
