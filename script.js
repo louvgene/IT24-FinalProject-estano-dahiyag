@@ -180,3 +180,42 @@ window.addEventListener('DOMContentLoaded', () => {
     document.getElementById('apiStatus').innerText = 'Weather is hidden until an API key is added.';
   }
 });
+const toRad = (deg) => (deg * Math.PI) / 180;
+
+function getDistanceKm(lat1, lon1, lat2, lon2) {
+  const dLat = toRad(lat2 - lat1);
+  const dLon = toRad(lon2 - lon1);
+  const a = Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+  return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+function getClosestRoutePoint(brgy, routeCoords) {
+  let closestIndex = 0;
+  let minDistance = Infinity;
+  routeCoords.forEach(([rLat, rLng], index) => {
+    const dist = getDistanceKm(brgy.lat, brgy.lng, rLat, rLng);
+    if (dist < minDistance) {
+      minDistance = dist;
+      closestIndex = index;
+    }
+  });
+  return { closestIndex, minDistance };
+}
+
+function findBarangaysAlongRoute(routeCoords, originBrgy, destBrgy) {
+  return manoloBarangays
+    .map((brgy) => {
+      const { closestIndex, minDistance } = getClosestRoutePoint(brgy, routeCoords);
+      const isOrigin = brgy.name === originBrgy.name;
+      const isDest = brgy.name === destBrgy.name;
+      if (!isOrigin && !isDest && minDistance > 0.5) return null;
+      return {
+        ...brgy,
+        orderIndex: isOrigin ? -1 : isDest ? Infinity : closestIndex,
+        role: isOrigin ? 'Origin' : isDest ? 'Destination' : 'Pass-through'
+      };
+    })
+    .filter(Boolean)
+    .sort((a, b) => a.orderIndex - b.orderIndex);
+}
