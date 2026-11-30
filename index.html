@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 </head>
-
+<body></body>
 <section class="landing-page" id="landingPage" aria-label="Rider Guide welcome">
     <div class="landing-card">
       <div class="landing-icon" aria-hidden="true"><span>🛵</span><span>📦</span></div>
@@ -45,8 +45,17 @@
                 <span class="drag-bar" aria-hidden="true"></span>
                 <span id="sheetHint">Tap to expand controls</span>
             </button>
+
+            <div class="card api-section" id="card-api">
+              <label for="apiKey">OpenWeatherMap API Key</label>
+              <div class="input-group">
+                <input type="password" id="apiKey" placeholder="Enter OpenWeatherMap key...">
+                <button type="button" id="saveKeyBtn" onclick="saveApiKey()">Save</button>
+            </div>
+            <small id="apiStatus">Weather is hidden until an API key is added.</small>
+          </div>
           <div class="card route-weather-card" id="routeBarangaysCard" style="display: none;">
-            <h3>🧭 Barangays Along Route (<span id="passedCount">0</span>)</h3>
+//            <h3>🧭 Barangays Along Route (<span id="passedCount">0</span>)</h3>
             <p class="sub-hint">Ordered from pickup to drop-off:</p>
             <div id="routeBarangaysList" class="brgy-weather-list"></div>
           </div>
@@ -66,9 +75,7 @@
   </div>
 
   </section>
-  <script src="script.js"></script>
-<body class="layout-mobile">
-</html>
+  
 
 
           <div class="card route-section" id="card-route">
@@ -80,23 +87,8 @@
             <button type="button" class="primary-btn" onclick="calculateRoute()">Calculate Route & Check Weather</button>
           </div>
 
-          <div class="card route-section" id="card-route">
-            <h3>📍 Barangay Route Planner</h3>
-            <label for="originSelect">Origin Barangay (Pickup)</label>
-            <select id="originSelect"></select>
-            <label for="destSelect">Destination Barangay (Drop-off)</label>
-            <select id="destSelect"></select>
-            <button type="button" class="primary-btn" onclick="calculateRoute()">Calculate Route & Check Weather</button>
-          </div>
 
-          <div class="card api-section" id="card-api">
-            <label for="apiKey">OpenWeatherMap API Key</label>
-            <div class="input-group">
-              <input type="password" id="apiKey" placeholder="Enter OpenWeatherMap key...">
-              <button type="button" id="saveKeyBtn" onclick="saveApiKey()">Save</button>
-            </div>
-            <small id="apiStatus">Weather is hidden until an API key is added.</small>
-          </div>
+          
           <div class="card info-card" id="routeInfo" style="display: none;">
             <h3>🛣️ Route Summary</h3>
             <div class="stat-row"><span>Est. Distance:</span><strong id="routeDist">-- km</strong></div>
@@ -133,6 +125,10 @@
             <div class="stat-row"><span>Wind Speed:</span><strong id="weatherWind">-- m/s</strong></div>
             <div id="riderAdvisory" class="advisory safe">Rider Advisory: Clear to ride.</div>
           </div>
+
+<script src="script.js"></script>
+<body class="layout-mobile">
+</html>
           
 
 
