@@ -271,3 +271,116 @@ function renderRouteSummary(origin, dest, route) {
     `Destination Note (${dest.name}): ${dest.note}`
   ].join('\n');
 }
+async function calculateRoute() {
+  const origin = manoloBarangays[originSelect.value];
+  const dest = manoloBarangays[destSelect.value];
+  const hasWeatherApiKey = Boolean(getWeatherApiKey());
+
+  if (!hasWeatherApiKey) {
+    hideWeatherPanels('Weather is hidden until an API key is added.');
+    promptForWeatherApiKey();
+  } else {
+    hideWeatherPanels();
+  }
+
+  clearRouteLayers();
+
+  if (origin.name === dest.name) {
+    routeLayer = L.circleMarker([origin.lat, origin.lng], {
+      radius: 8, color: '#ffffff', weight: 3, fillColor: '#166534', fillOpacity: 1
+    }).addTo(map);
+    map.setView([origin.lat, origin.lng], Math.max(map.getZoom(), 14));
+    renderRouteSummary(origin, dest, null);
+    if (hasWeatherApiKey) {
+      await renderPassedBarangaysWeather([{ ...dest, role: 'Origin & Destination' }]);
+      await fetchWeather(dest);
+    }
+    return;
+  }
+
+  document.getElementById('routeInfo').style.display = 'block';
+  document.getElementById('routeDist').innerText = '-- km';
+  document.getElementById('routeTime').innerText = '-- mins';
+  document.getElementById('roadNote').innerText = 'Finding a road route...';
+
+  let route, coords, snappedOrigin, snappedDestination;
+  const controller = new AbortController();
+  const timeout = window.setTimeout(() => controller.abort(), 15000);
+
+  try {
+    const coordsParam = `${origin.lng},${origin.lat};${dest.lng},${dest.lat}`;
+    const osrmUrl = `https://router.project-osrm.org/route/v1/driving/${coordsParam}?radiuses=1000;1000&overview=full&geometries=geojson&steps=true&alternatives=3`;
+    let res;
+    try {
+      res = await fetch(osrmUrl, { signal: controller.signal });
+    } finally {
+      window.clearTimeout(timeout);
+    }
+    if (!res.ok) throw new Error(`Routing service returned status ${res.status}.`);
+
+    const data = await res.json();
+    if (data?.code !== 'Ok' || !Array.isArray(data.routes) || !data.routes.length) {
+      throw new Error(data?.message || 'No drivable road route was found between these barangays.');
+    }
+    if (!Array.isArray(data.waypoints) || data.waypoints.length !== 2) {
+      throw new Error('The routing service did not return snapped locations for the selected barangays.');
+    }
+
+    const [oLoc, dLoc] = [data.waypoints[0].location, data.waypoints[1].location];
+    if (!isValidLatLngPair(oLoc) || !isValidLatLngPair(dLoc)) {
+      throw new Error('The routing service returned invalid snapped locations.');
+    }
+    snappedOrigin = [oLoc[1], oLoc[0]];
+    snappedDestination = [dLoc[1], dLoc[0]];
+
+    const validRoutes = data.routes.filter((c) =>
+      c && Number.isFinite(c.distance) && c.distance > 0 &&
+      Array.isArray(c.geometry?.coordinates) && c.geometry.coordinates.length >= 2 &&
+      c.geometry.coordinates.every(isValidLatLngPair)
+    );
+    if (!validRoutes.length) throw new Error('The routing service returned no valid road geometry.');
+
+    const preferredDahilayanRoute = origin.name === 'Kalugmanan' && dest.name === 'Dahilayan'
+      ? validRoutes.find((c) => getRouteRoadNames(c).some((name) => /sankanan.*kalugmanan|kalugmanan.*sankanan/i.test(name)))
+      : undefined;
+
+    route = preferredDahilayanRoute || validRoutes.reduce((fastest, c) =>
+      getEstimatedTravelSeconds(c) < getEstimatedTravelSeconds(fastest) ? c : fastest
+    );
+    coords = route.geometry.coordinates.map(([lng, lat]) => [lat, lng]);
+  } catch (error) {
+    const message = error?.name === 'AbortError'
+      ? 'Routing request timed out. Please try again.'
+      : (error?.message || 'An unexpected routing error occurred.');
+    document.getElementById('roadNote').innerText = `Road route unavailable: ${message}`;
+    return;
+  }
+
+  const originPoint = [origin.lat, origin.lng];
+  const destinationPoint = [dest.lat, dest.lng];
+  const routeGroup = L.featureGroup([
+    L.polyline(coords, { color: '#15803d', weight: 5 }),
+    L.circleMarker(originPoint, { radius: 8, color: '#ffffff', weight: 2, fillColor: '#16a34a', fillOpacity: 1 }).bindPopup(`Pickup: ${origin.name}`),
+    L.circleMarker(destinationPoint, { radius: 8, color: '#ffffff', weight: 2, fillColor: '#14532d', fillOpacity: 1 }).bindPopup(`Drop-off: ${dest.name}`)
+  ]);
+
+  if (getDistanceKm(origin.lat, origin.lng, snappedOrigin[0], snappedOrigin[1]) > 0.01) {
+    routeGroup.addLayer(L.polyline([originPoint, snappedOrigin], { color: '#a3e635', weight: 4, dashArray: '6 6' }).bindTooltip('Pickup access to nearest drivable road'));
+  }
+  if (getDistanceKm(dest.lat, dest.lng, snappedDestination[0], snappedDestination[1]) > 0.01) {
+    routeGroup.addLayer(L.polyline([snappedDestination, destinationPoint], { color: '#a3e635', weight: 4, dashArray: '6 6' }).bindTooltip('Nearest drivable road to drop-off'));
+  }
+
+  routeLayer = routeGroup.addTo(map);
+  map.fitBounds(routeLayer.getBounds(), { padding: [45, 45] });
+  renderRouteSummary(origin, dest, route);
+
+  const passedBarangays = findBarangaysAlongRoute(coords, origin, dest);
+  if (hasWeatherApiKey) {
+    const arrivalAt = new Date(Date.now() + getEstimatedTravelSeconds(route) * 1000);
+    await Promise.all([
+      renderPassedBarangaysWeather(passedBarangays, route, coords),
+      fetchArrivalWeather(dest, arrivalAt)
+    ]);
+  }
+}
