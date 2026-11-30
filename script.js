@@ -219,3 +219,30 @@ function findBarangaysAlongRoute(routeCoords, originBrgy, destBrgy) {
     .filter(Boolean)
     .sort((a, b) => a.orderIndex - b.orderIndex);
 }
+const getRouteSteps = (route) => Array.isArray(route?.legs) ? route.legs.flatMap((leg) => Array.isArray(leg.steps) ? leg.steps : []) : [];
+
+function getRouteRoadNames(route) {
+  const names = [];
+  getRouteSteps(route).forEach((step) => {
+    if (step.name && !names.includes(step.name)) names.push(step.name);
+  });
+  return names;
+}
+
+const routeUsesMainRoad = (route) => getRouteSteps(route).some((step) =>
+  /sayre|highway|\bhwy\b|national|\bah\s*26\b|\bn\s*\d+\b/i.test(`${step.name || ''} ${step.ref || ''}`)
+);
+
+const getEstimatedTravelSeconds = (route) => Number.isFinite(route?.duration) && route.duration >= 0
+  ? route.duration
+  : route.distance / (35 / 3.6);
+
+function clearRouteLayers() {
+  if (routeLayer) map.removeLayer(routeLayer);
+  routeLayer = null;
+  routeWaypointsLayer.clearLayers();
+}
+
+function isValidLatLngPair(pt) {
+  return Array.isArray(pt) && pt.length >= 2 && Number.isFinite(pt[0]) && Number.isFinite(pt[1]) && Math.abs(pt[0]) <= 180 && Math.abs(pt[1]) <= 90;
+}
