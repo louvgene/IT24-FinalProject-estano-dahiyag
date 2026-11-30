@@ -486,3 +486,41 @@ function displayWeatherUI(w, brgyName) {
   };
   advisory.innerText = messages[sev.level];
 }
+async function fetchWeather(barangay) {
+  if (!getWeatherApiKey()) return hideWeatherPanels('Weather is hidden until an API key is added.');
+  const weatherInfo = document.getElementById('weatherInfo');
+  weatherInfo.style.display = 'block';
+  document.getElementById('weatherDesc').innerText = 'Loading current weather...';
+  try {
+    displayWeatherUI(await getBarangayWeatherData(barangay), barangay.name);
+  } catch (error) {
+    weatherInfo.style.display = 'none';
+    document.getElementById('apiStatus').innerText = `Weather unavailable: ${error.message}`;
+  }
+}
+
+async function fetchArrivalWeather(barangay, arrivalAt) {
+  const weatherInfo = document.getElementById('weatherInfo');
+  weatherInfo.style.display = 'block';
+  document.getElementById('weatherTitle').innerText = '🌦️ Weather at Estimated Arrival';
+  document.getElementById('weatherDesc').innerText = 'Loading current weather and arrival forecast...';
+  try {
+    const [current, forecast] = await Promise.all([
+      getBarangayWeatherData(barangay),
+      getArrivalWeatherForecast(barangay, arrivalAt)
+    ]);
+    displayWeatherUI(forecast, barangay.name);
+    const comparison = document.getElementById('weatherComparison');
+    comparison.style.display = 'grid';
+    document.getElementById('weatherCurrentSummary').innerHTML = `${current.temp}°C — ${current.desc}<br>Wind ${current.wind} m/s`;
+    document.getElementById('weatherArrivalSummary').innerHTML = `${forecast.temp}°C — ${forecast.desc}<br>Arrival ${forecast.arrivalAt}`;
+  } catch (error) {
+    weatherInfo.style.display = 'none';
+    document.getElementById('apiStatus').innerText = `Arrival forecast unavailable: ${error?.message || 'Unexpected weather service error.'}`;
+  }
+}
+
+function quickWeather(index) {
+  destSelect.value = index;
+  fetchWeather(manoloBarangays[index]);
+}
