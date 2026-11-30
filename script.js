@@ -52,6 +52,7 @@ window.addEventListener('load', () => {
   map.invalidateSize();
   map.fitBounds(manoloBounds, { padding: [16, 16] });
 });
+<<<<<<< HEAD
 manoloBarangays.forEach((brgy, index) => {
   originSelect.add(new Option(brgy.name, index));
   destSelect.add(new Option(brgy.name, index));
@@ -65,3 +66,58 @@ manoloBarangays.forEach((brgy, index) => {
 
 originSelect.value = 20;
 destSelect.value = 2;
+=======
+
+function setSheetState(expanded, hidden = false) {
+  const sidebar = document.getElementById('sidebarPanel');
+  const handle = document.querySelector('.mobile-sheet-handle');
+  const hint = document.getElementById('sheetHint');
+  sidebar.classList.toggle('sheet-hidden', hidden);
+  sidebar.classList.toggle('expanded', !hidden && expanded);
+  if (hidden || !expanded) sidebar.scrollTop = 0;
+  handle.setAttribute('aria-expanded', String(!hidden && expanded));
+  hint.innerText = expanded && !hidden ? 'Tap to collapse controls' : 'Tap to expand controls';
+}
+
+function toggleSheetExpand() {
+  const isExpanded = !document.getElementById('sidebarPanel').classList.contains('expanded');
+  setSheetState(isExpanded, false);
+}
+
+function mobileNav(tab) {
+  document.querySelectorAll('.mobile-bottom-nav .nav-item').forEach((el) => el.classList.remove('active'));
+  document.getElementById(`nav-${tab}`)?.classList.add('active');
+  if (!document.querySelector('.app-container').classList.contains('mobile-mode')) return;
+
+  if (tab === 'map') {
+    setSheetState(false, true);
+    highlightMenuSection(document.getElementById('mapWrapper'));
+    setTimeout(() => map.invalidateSize(), 200);
+    return;
+  }
+
+  setSheetState(true, false);
+  const routeWeatherCard = document.getElementById('routeBarangaysCard');
+  const destinationWeatherCard = document.getElementById('weatherInfo');
+  const targetCard = tab === 'route'
+    ? document.getElementById('card-route')
+    : tab === 'weather'
+      ? (routeWeatherCard.style.display !== 'none' ? routeWeatherCard : destinationWeatherCard.style.display !== 'none' ? destinationWeatherCard : document.getElementById('card-api'))
+      : document.getElementById('card-api');
+
+  if (targetCard) {
+    targetCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    highlightMenuSection(targetCard);
+  }
+}
+
+function highlightMenuSection(element) {
+  document.querySelectorAll('.menu-highlight').forEach((section) => section.classList.remove('menu-highlight'));
+  if (navHighlightTimeout !== null) window.clearTimeout(navHighlightTimeout);
+  element.classList.add('menu-highlight');
+  navHighlightTimeout = window.setTimeout(() => {
+    element.classList.remove('menu-highlight');
+    navHighlightTimeout = null;
+  }, 1600);
+}
+>>>>>>> 68e570c76cf43432228c8957ee33896ab7da42a6

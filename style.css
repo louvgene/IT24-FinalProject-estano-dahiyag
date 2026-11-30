@@ -309,6 +309,7 @@ body {
 .app-container.mobile-mode .sidebar.expanded { max-height: 82%; overflow-y: auto; }
 .app-container.mobile-mode .sidebar.sheet-hidden { transform: translateY(110%); pointer-events: none; }
 
+<<<<<<< HEAD
 label {
   display: block;
   font-size: 0.82rem;
@@ -344,3 +345,77 @@ input {
 .primary-btn:hover {
   background: #166534;
 }
+=======
+.mobile-sheet-handle,
+.mobile-bottom-nav {
+  display: none;
+}
+
+.menu-highlight {
+  animation: menu-section-highlight 1.6s ease-out;
+}
+
+@keyframes menu-section-highlight {
+  0%, 100% { outline: 3px solid transparent; outline-offset: 2px; box-shadow: none; }
+  20%, 65% { outline: 3px solid #16a34a; outline-offset: 2px; box-shadow: 0 0 0 6px rgba(22, 163, 74, 0.18); }
+}
+
+.app-container.mobile-mode .mobile-sheet-handle {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 0 8px;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+  color: #64748b;
+  font-size: 0.72rem;
+  font-weight: 600;
+  touch-action: manipulation;
+}
+
+.app-container.mobile-mode .mobile-sheet-handle:focus-visible {
+  outline: 2px solid #16a34a;
+  outline-offset: -2px;
+  border-radius: 8px;
+}
+
+.drag-bar {
+  width: 38px;
+  height: 4px;
+  border-radius: 999px;
+  background: #cbd5e1;
+}
+
+.app-container.mobile-mode .mobile-bottom-nav {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  background: #ffffff;
+  border-top: 1px solid #e2e8f0;
+  padding: 4px 6px calc(4px + env(safe-area-inset-bottom));
+  height: 58px;
+  z-index: 1200;
+  flex-shrink: 0;
+}
+
+.nav-item {
+  border: none;
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  color: #64748b;
+  cursor: pointer;
+  border-radius: 8px;
+  min-height: 44px;
+}
+
+.nav-item span { font-size: 1.05rem; line-height: 1; }
+.nav-item small { margin-top: 0; font-size: 0.7rem; font-weight: 600; color: inherit; }
+.nav-item.active { color: #15803d; background: #dcfce7; }
+>>>>>>> 68e570c76cf43432228c8957ee33896ab7da42a6
