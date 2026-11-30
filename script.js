@@ -52,7 +52,7 @@ window.addEventListener('load', () => {
   map.invalidateSize();
   map.fitBounds(manoloBounds, { padding: [16, 16] });
 });
-<<<<<<< HEAD
+
 manoloBarangays.forEach((brgy, index) => {
   originSelect.add(new Option(brgy.name, index));
   destSelect.add(new Option(brgy.name, index));
@@ -66,7 +66,7 @@ manoloBarangays.forEach((brgy, index) => {
 
 originSelect.value = 20;
 destSelect.value = 2;
-=======
+
 
 function setSheetState(expanded, hidden = false) {
   const sidebar = document.getElementById('sidebarPanel');
@@ -120,7 +120,7 @@ function highlightMenuSection(element) {
     navHighlightTimeout = null;
   }, 1600);
 }
-<<<<<<< HEAD
+
 
 function applyTheme(theme) {
   const isDark = theme === 'dark';
@@ -138,9 +138,7 @@ function toggleTheme() {
   applyTheme(theme);
   localStorage.setItem('rider_guide_theme', theme);
 }
-=======
->>>>>>> 68e570c76cf43432228c8957ee33896ab7da42a6
->>>>>>> 525dfc64e037ea2cb9a8211544dac68fc170ee9b
+
 
 const getWeatherApiKey = () => document.getElementById('apiKey').value.trim();
 
@@ -172,3 +170,13 @@ function promptForWeatherApiKey() {
   card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   window.setTimeout(() => card.classList.remove('api-key-required'), 2200);
 }
+window.addEventListener('DOMContentLoaded', () => {
+  applyTheme(localStorage.getItem('rider_guide_theme') === 'dark' ? 'dark' : 'light');
+  const savedKey = localStorage.getItem('owm_api_key');
+  if (savedKey) {
+    document.getElementById('apiKey').value = savedKey;
+    document.getElementById('apiStatus').innerText = 'Status: API Key Loaded ✅';
+  } else {
+    document.getElementById('apiStatus').innerText = 'Weather is hidden until an API key is added.';
+  }
+});
