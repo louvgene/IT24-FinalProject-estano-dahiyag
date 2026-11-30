@@ -384,3 +384,80 @@ async function calculateRoute() {
     ]);
   }
 }
+function formatWeatherLocalDateTime(timestampSeconds, timezoneOffsetSeconds, sliceStart = 0) {
+  return new Date((timestampSeconds + timezoneOffsetSeconds) * 1000)
+    .toISOString()
+    .slice(sliceStart, 16)
+    .replace('T', ' ');
+}
+
+async function fetchOwmJson(endpoint, barangay) {
+  const apiKey = getWeatherApiKey();
+  if (!apiKey) throw new Error('An OpenWeatherMap API key is required to load weather.');
+  const url = `https://api.openweathermap.org/data/2.5/${endpoint}?lat=${barangay.lat}&lon=${barangay.lng}&units=metric&appid=${apiKey}`;
+  const response = await fetch(url);
+  if (!response.ok) {
+    throw new Error(response.status === 401 ? 'Invalid OpenWeatherMap API key.' : `Weather service returned status ${response.status}.`);
+  }
+  return response.json();
+}
+
+async function getBarangayWeatherData(barangay) {
+  const data = await fetchOwmJson('weather', barangay);
+  return {
+    temp: data.main.temp.toFixed(1),
+    desc: data.weather[0].description,
+    wind: data.wind.speed,
+    icon: data.weather[0].icon,
+    main: data.weather[0].main,
+    observedAt: formatWeatherLocalDateTime(data.dt, data.timezone, 11)
+  };
+}
+
+async function getArrivalWeatherForecast(barangay, arrivalAt) {
+  const data = await fetchOwmJson('forecast', barangay);
+  if (!data?.city || !Number.isFinite(data.city.timezone) || !Array.isArray(data.list)) {
+    throw new Error('Weather service returned no usable arrival forecast.');
+  }
+
+  const forecasts = data.list.filter((item) =>
+    Number.isFinite(item.dt) &&
+    Number.isFinite(item.main?.temp) &&
+    typeof item.weather?.[0]?.main === 'string' &&
+    typeof item.weather?.[0]?.description === 'string' &&
+    typeof item.weather?.[0]?.icon === 'string' &&
+    Number.isFinite(item.wind?.speed)
+  );
+  if (!forecasts.length) throw new Error('Weather service returned no usable arrival forecast.');
+
+  const arrivalTimestamp = Math.floor(arrivalAt.getTime() / 1000);
+  const latestTimestamp = Math.max(...forecasts.map((item) => item.dt));
+  if (arrivalTimestamp > latestTimestamp + 90 * 60) {
+    throw new Error('Estimated arrival is outside the available 5-day weather forecast.');
+  }
+
+  const forecast = forecasts.reduce((closest, item) =>
+    Math.abs(item.dt - arrivalTimestamp) < Math.abs(closest.dt - arrivalTimestamp) ? item : closest
+  );
+  const tz = data.city.timezone;
+
+  return {
+    temp: forecast.main.temp.toFixed(1),
+    desc: forecast.weather[0].description,
+    wind: forecast.wind.speed,
+    icon: forecast.weather[0].icon,
+    main: forecast.weather[0].main,
+    observedAt: formatWeatherLocalDateTime(forecast.dt, tz),
+    arrivalAt: formatWeatherLocalDateTime(arrivalTimestamp, tz)
+  };
+}
+
+function getWeatherSeverity(w) {
+  if (w.main === 'Thunderstorm' || w.main === 'Rain' || w.wind > 10) {
+    return { level: 'danger', badgeClass: 'wp-danger', label: '🚨 Wet / Slippery Road' };
+  }
+  if (w.main === 'Drizzle' || w.main === 'Mist' || w.main === 'Fog') {
+    return { level: 'caution', badgeClass: 'wp-caution', label: '⚠️ Low Visibility / Mist' };
+  }
+  return { level: 'safe', badgeClass: '', label: '✅ Clear Road Conditions' };
+}
