@@ -461,3 +461,28 @@ function getWeatherSeverity(w) {
   }
   return { level: 'safe', badgeClass: '', label: '✅ Clear Road Conditions' };
 }
+
+function displayWeatherUI(w, brgyName) {
+  const isArrival = Boolean(w.arrivalAt);
+  document.getElementById('weatherInfo').style.display = 'block';
+  document.getElementById('weatherComparison').style.display = 'none';
+  document.getElementById('weatherTitle').innerText = isArrival ? '🌦️ Weather at Estimated Arrival' : '🌦️ Current Destination Weather';
+  document.getElementById('weatherTemp').innerText = `${w.temp}°C`;
+  document.getElementById('weatherDesc').innerText = `${brgyName}: ${w.desc}`;
+  document.getElementById('weatherTimeLabel').innerText = isArrival ? 'Forecast for (local):' : 'Observed at (local):';
+  document.getElementById('weatherObservedAt').innerText = w.observedAt;
+  document.getElementById('weatherArrivalRow').style.display = isArrival ? 'flex' : 'none';
+  if (isArrival) document.getElementById('weatherArrivalAt').innerText = w.arrivalAt;
+  document.getElementById('weatherWind').innerText = `${w.wind} m/s`;
+  document.getElementById('weatherIcon').src = `https://openweathermap.org/img/wn/${w.icon}@2x.png`;
+
+  const advisory = document.getElementById('riderAdvisory');
+  const sev = getWeatherSeverity(w);
+  advisory.className = `advisory ${sev.level}`;
+  const messages = {
+    danger: '🚨 Rider Advisory: Wet/Slippery roads! Wear rain gear and reduce speed on curves.',
+    caution: '⚠️ Rider Advisory: Low visibility/mist. Turn on headlights and keep safe braking distance.',
+    safe: '✅ Rider Advisory: Good road visibility and safe riding conditions.'
+  };
+  advisory.innerText = messages[sev.level];
+}
