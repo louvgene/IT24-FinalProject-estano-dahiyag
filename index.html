@@ -84,6 +84,15 @@
             <select id="destSelect"></select>
             <button type="button" class="primary-btn" onclick="calculateRoute()">Calculate Route & Check Weather</button>
           </div>
+
+          <div class="card api-section" id="card-api">
+            <label for="apiKey">OpenWeatherMap API Key</label>
+            <div class="input-group">
+              <input type="password" id="apiKey" placeholder="Enter OpenWeatherMap key...">
+              <button type="button" id="saveKeyBtn" onclick="saveApiKey()">Save</button>
+            </div>
+            <small id="apiStatus">Weather is hidden until an API key is added.</small>
+          </div>
           
 
 

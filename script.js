@@ -141,3 +141,34 @@ function toggleTheme() {
 =======
 >>>>>>> 68e570c76cf43432228c8957ee33896ab7da42a6
 >>>>>>> 525dfc64e037ea2cb9a8211544dac68fc170ee9b
+
+const getWeatherApiKey = () => document.getElementById('apiKey').value.trim();
+
+function hideWeatherPanels(message) {
+  document.getElementById('weatherInfo').style.display = 'none';
+  document.getElementById('routeBarangaysCard').style.display = 'none';
+  document.getElementById('routeBarangaysList').innerHTML = '';
+  routeWaypointsLayer.clearLayers();
+  if (message) document.getElementById('apiStatus').innerText = message;
+}
+
+function saveApiKey() {
+  const key = getWeatherApiKey();
+  if (key) {
+    localStorage.setItem('owm_api_key', key);
+    document.getElementById('apiStatus').innerText = 'Status: API Key Saved ✅';
+    document.getElementById('card-api').classList.remove('api-key-required');
+  } else {
+    localStorage.removeItem('owm_api_key');
+    hideWeatherPanels('Weather is hidden until an API key is added.');
+  }
+}
+
+function promptForWeatherApiKey() {
+  const card = document.getElementById('card-api');
+  card.classList.remove('api-key-required');
+  void card.offsetWidth;
+  card.classList.add('api-key-required');
+  card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  window.setTimeout(() => card.classList.remove('api-key-required'), 2200);
+}

@@ -419,3 +419,38 @@ input {
 .nav-item small { margin-top: 0; font-size: 0.7rem; font-weight: 600; color: inherit; }
 .nav-item.active { color: #15803d; background: #dcfce7; }
 >>>>>>> 68e570c76cf43432228c8957ee33896ab7da42a6
+
+.api-section.api-key-required {
+  border-color: #f59e0b;
+  animation: api-key-highlight 0.7s ease-in-out 3;
+}
+
+@keyframes api-key-highlight {
+  50% { background: #fef3c7; box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.25); }
+}
+.input-group {
+  display: flex;
+  gap: 8px;
+}
+
+.input-group button {
+  min-height: 44px;
+  padding: 0 16px;
+  background: #334155;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.input-group button:hover {
+  background: #1e293b;
+}
+
+small {
+  display: block;
+  margin-top: 6px;
+  font-size: 0.75rem;
+  color: #64748b;
