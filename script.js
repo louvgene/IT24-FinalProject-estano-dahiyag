@@ -52,6 +52,21 @@ window.addEventListener('load', () => {
   map.invalidateSize();
   map.fitBounds(manoloBounds, { padding: [16, 16] });
 });
+<<<<<<< HEAD
+manoloBarangays.forEach((brgy, index) => {
+  originSelect.add(new Option(brgy.name, index));
+  destSelect.add(new Option(brgy.name, index));
+
+  L.circleMarker([brgy.lat, brgy.lng], {
+    radius: 6, fillColor: '#15803d', color: '#ffffff', weight: 2, opacity: 1, fillOpacity: 0.9
+  })
+    .addTo(markersLayer)
+    .bindPopup(`<strong>Brgy. ${brgy.name}</strong><br><small>${brgy.note}</small><br><button type="button" onclick="quickWeather(${index})" style="margin-top:6px;padding:4px 8px;cursor:pointer;">Check Weather Here</button>`);
+});
+
+originSelect.value = 20;
+destSelect.value = 2;
+=======
 
 function setSheetState(expanded, hidden = false) {
   const sidebar = document.getElementById('sidebarPanel');
@@ -105,6 +120,7 @@ function highlightMenuSection(element) {
     navHighlightTimeout = null;
   }, 1600);
 }
+<<<<<<< HEAD
 
 function applyTheme(theme) {
   const isDark = theme === 'dark';
@@ -122,3 +138,6 @@ function toggleTheme() {
   applyTheme(theme);
   localStorage.setItem('rider_guide_theme', theme);
 }
+=======
+>>>>>>> 68e570c76cf43432228c8957ee33896ab7da42a6
+>>>>>>> 525dfc64e037ea2cb9a8211544dac68fc170ee9b
