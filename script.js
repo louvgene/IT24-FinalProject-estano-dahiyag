@@ -52,3 +52,16 @@ window.addEventListener('load', () => {
   map.invalidateSize();
   map.fitBounds(manoloBounds, { padding: [16, 16] });
 });
+manoloBarangays.forEach((brgy, index) => {
+  originSelect.add(new Option(brgy.name, index));
+  destSelect.add(new Option(brgy.name, index));
+
+  L.circleMarker([brgy.lat, brgy.lng], {
+    radius: 6, fillColor: '#15803d', color: '#ffffff', weight: 2, opacity: 1, fillOpacity: 0.9
+  })
+    .addTo(markersLayer)
+    .bindPopup(`<strong>Brgy. ${brgy.name}</strong><br><small>${brgy.note}</small><br><button type="button" onclick="quickWeather(${index})" style="margin-top:6px;padding:4px 8px;cursor:pointer;">Check Weather Here</button>`);
+});
+
+originSelect.value = 20;
+destSelect.value = 2;

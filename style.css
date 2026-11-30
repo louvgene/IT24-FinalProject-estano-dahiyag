@@ -308,3 +308,39 @@ body {
 
 .app-container.mobile-mode .sidebar.expanded { max-height: 82%; overflow-y: auto; }
 .app-container.mobile-mode .sidebar.sheet-hidden { transform: translateY(110%); pointer-events: none; }
+
+label {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 600;
+  margin: 8px 0 5px;
+  color: #475569;
+}
+
+select,
+input {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  background: #fff;
+}
+.primary-btn {
+  width: 100%;
+  min-height: 46px;
+  margin-top: 14px;
+  padding: 12px;
+  background: #15803d;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.primary-btn:hover {
+  background: #166534;
+}
