@@ -524,3 +524,68 @@ function quickWeather(index) {
   destSelect.value = index;
   fetchWeather(manoloBarangays[index]);
 }
+async function renderPassedBarangaysWeather(barangays, route = null, routeCoords = null) {
+  const card = document.getElementById('routeBarangaysCard');
+  const listEl = document.getElementById('routeBarangaysList');
+  const countEl = document.getElementById('passedCount');
+
+  if (!getWeatherApiKey()) return hideWeatherPanels('Weather is hidden until an API key is added.');
+
+  card.style.display = 'block';
+  countEl.innerText = barangays.length;
+  listEl.innerHTML = '<small>Loading weather along route...</small>';
+
+  try {
+    const routeSeconds = route ? getEstimatedTravelSeconds(route) : 0;
+    const hasRouteCoords = route && Array.isArray(routeCoords) && routeCoords.length > 1;
+    const results = await Promise.all(
+      barangays.map(async (brgy) => {
+        if (!hasRouteCoords) return { brgy, weather: await getBarangayWeatherData(brgy), arrivalAt: null };
+        const { closestIndex } = getClosestRoutePoint(brgy, routeCoords);
+        const arrivalAt = new Date(Date.now() + routeSeconds * (closestIndex / (routeCoords.length - 1)) * 1000);
+        return { brgy, weather: await getArrivalWeatherForecast(brgy, arrivalAt), arrivalAt };
+      })
+    );
+
+    listEl.innerHTML = '';
+    routeWaypointsLayer.clearLayers();
+
+    results.forEach(({ brgy, weather, arrivalAt }, idx) => {
+      const stepNum = idx + 1;
+      const severity = getWeatherSeverity(weather);
+      const timeText = arrivalAt ? `Estimated at ${weather.arrivalAt}` : `Observed at ${weather.observedAt} local time`;
+
+      const item = document.createElement('div');
+      item.className = `brgy-weather-item status-${severity.level}`;
+      item.innerHTML = `
+        <div class="brgy-item-header">
+          <span class="brgy-step-title">${stepNum}. Brgy. ${brgy.name}</span>
+          <span class="brgy-role-tag">${brgy.role}</span>
+        </div>
+        <div class="brgy-item-weather">
+          <div class="brgy-weather-left">
+            <img src="https://openweathermap.org/img/wn/${weather.icon}.png" alt="${weather.desc}">
+            <span>${weather.desc} • Wind ${weather.wind} m/s</span>
+          </div>
+          <span class="brgy-temp-pill">${weather.temp}°C</span>
+        </div>
+        <small>${timeText}</small>
+        <div class="brgy-item-note">${severity.label} — ${brgy.note}</div>
+      `;
+      listEl.appendChild(item);
+
+      const wpIcon = L.divIcon({
+        className: '',
+        html: `<div class="route-wp-badge ${severity.badgeClass}">${stepNum}</div>`,
+        iconSize: [24, 24],
+        iconAnchor: [12, 12]
+      });
+
+      L.marker([brgy.lat, brgy.lng], { icon: wpIcon })
+        .bindPopup(`<strong>Stop #${stepNum}: Brgy. ${brgy.name} (${brgy.role})</strong><br>🌡️ <b>${weather.temp}°C</b> — ${weather.desc}<br>🕒 ${timeText}<br>💨 Wind: ${weather.wind} m/s<br><small>${severity.label}</small>`)
+        .addTo(routeWaypointsLayer);
+    });
+  } catch {
+    listEl.innerHTML = '<small style="color:#dc2626;">Could not load route weather. Check your API key.</small>';
+  }
+}
